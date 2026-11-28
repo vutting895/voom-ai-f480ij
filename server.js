@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { streamText, tool, generateText } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
+import { calculateExpression } from './lib/safe-math.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -419,9 +420,7 @@ app.post('/api/chat', authenticateSupabaseUser, async (req, res) => {
         }),
         execute: async ({ expression }) => {
           try {
-            const safeExpr = expression.replace(/[^0-9+\-*/().\s]/g, '');
-            const fn = new Function(`return (${safeExpr})`);
-            const result = fn();
+            const result = calculateExpression(expression);
             return { expression, result, success: true };
           } catch (error) {
             return { error: error.message, success: false };
