@@ -16,6 +16,8 @@ function createMockAuthFetch(originalFetch) {
     const roles = {
       "Bearer user-token": { id: "user-1", app_metadata: { role: "user" } },
       "Bearer admin-token": { id: "admin-1", app_metadata: { role: "admin" } },
+      "Bearer roles-only-token": { id: "user-2", app_metadata: { roles: ["admin"] } },
+      "Bearer user-metadata-token": { id: "user-3", app_metadata: {}, user_metadata: { role: "admin" } },
     };
     const user = roles[authorization];
     return new Response(JSON.stringify(user || {}), {
@@ -73,10 +75,12 @@ test("rejects non-admin users from security administration", async (t) => {
 
 test("does not grant admin access from a roles array or user-controlled metadata", async (t) => {
   const request = await startMockedServer(t);
-  const response = await request("/api/security-status", {
-    headers: { Authorization: "Bearer roles-only-token" },
-  });
-  assert.equal(response.status, 401);
+  for (const token of ["roles-only-token", "user-metadata-token"]) {
+    const response = await request("/api/security-status", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(response.status, 403);
+  }
 });
 
 test("fails closed when the Supabase Auth provider is unavailable", async (t) => {
