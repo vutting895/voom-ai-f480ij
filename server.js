@@ -49,11 +49,14 @@ async function authenticateSupabaseUser(req, res, next) {
 }
 
 function requireAdmin(req, res, next) {
-  const appMetadata = req.authUser?.app_metadata || {};
-  const roles = Array.isArray(appMetadata.roles) ? appMetadata.roles : [];
-  if (appMetadata.role !== 'admin' && !roles.includes('admin')) {
+  // Admin authority is only the server-controlled app_metadata.role claim
+  // returned by Supabase Auth. Never accept user_metadata or role arrays.
+  const role = req.authUser?.app_metadata?.role;
+  if (role !== 'admin') {
+    res.set('Cache-Control', 'no-store');
     return res.status(403).json({ error: 'FORBIDDEN' });
   }
+  res.set('Cache-Control', 'no-store');
   return next();
 }
 
