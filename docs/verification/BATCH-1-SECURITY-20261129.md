@@ -33,3 +33,17 @@ The checksum column uses Git's SHA-1 blob object ID (not SHA-256); file sizes ar
 ## Revalidation rule
 
 Revalidate only when a listed file's blob ID changes, the branch source revision changes in a way that affects the verification scope, or the CI/toolchain changes. The record does not authorize migration execution, merge, or deployment.
+
+
+## Approved administrator authorization policy — 2026-12-01
+
+The owner approved the following Dev/Test policy:
+- Verify every user access token with Supabase Auth `/auth/v1/user`.
+- Authorize administrator endpoints only when the verified Auth response contains exactly `app_metadata.role === "admin"`.
+- Do not grant admin from `user_metadata`, a client-supplied role, or a `roles[]` array.
+- A separate server-only service token may be used only for narrowly scoped service-to-service calls; it is not an end-user administrator credential.
+- Role assignment must occur through a trusted server-side administrative process. This PR does not implement or invoke that process.
+- The frontend must still implement Supabase sign-in/session lifecycle before the admin UI can be considered usable.
+- Existing RLS migration remains unexecuted; no database or provider credential changes are authorized by this policy decision.
+
+Follow-up candidate branch: `security/approved-app-metadata-admin-20261201`.
