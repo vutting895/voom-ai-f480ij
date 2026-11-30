@@ -14,8 +14,9 @@ test('chat and health endpoints require a verified Supabase session', () => {
 test('security administration endpoints require an authenticated admin role', () => {
   assert.match(source, /app\.get\('\/api\/security-status',\s*authenticateSupabaseUser,\s*requireAdmin,/);
   assert.match(source, /app\.post\('\/api\/security-status',\s*authenticateSupabaseUser,\s*requireAdmin,/);
-  assert.match(source, /app_metadata/);
+  assert.match(source, /const role = req\.authUser\?\.app_metadata\?\.role;\s*if \(role !== 'admin'\)/);
   assert.match(source, /FORBIDDEN/);
+  assert.doesNotMatch(source, /appMetadata\.roles/);
 });
 
 test('client-supplied forwarding headers are not trusted for rate limiting', () => {
