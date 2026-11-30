@@ -71,6 +71,14 @@ test("rejects non-admin users from security administration", async (t) => {
   assert.equal(response.status, 403);
 });
 
+test("does not grant admin access from a roles array or user-controlled metadata", async (t) => {
+  const request = await startMockedServer(t);
+  const response = await request("/api/security-status", {
+    headers: { Authorization: "Bearer roles-only-token" },
+  });
+  assert.equal(response.status, 401);
+});
+
 test("fails closed when the Supabase Auth provider is unavailable", async (t) => {
   const request = await startMockedServer(t);
   const response = await request("/api/security-status", {
